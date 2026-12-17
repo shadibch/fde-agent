@@ -1,0 +1,57 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: agent
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on a fresh (empty) volume: creates the vector extension + documents table
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  booking-api:
+    # Clinic booking system (../booking-api) that the agent's tools call.
+    # Stores data in the same Postgres server, in its own "booking" schema.
+    build: ../booking-api
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/agent
+      BOOKING_SCHEMA: booking
+      # Protects /admin/api-keys; empty = admin endpoints off (the CLI still works)
+      ADMIN_TOKEN: ${BOOKING_ADMIN_TOKEN:-}
+      CLINIC_TIMEZONE: Asia/Qatar
+    ports: ["8080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      # Overrides DATABASE_URL from .env: always use the Postgres container above
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/agent
+      # Overrides BACKEND_API_URL from .env: call the booking-api container
+      BACKEND_API_URL: http://booking-api:8080
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+      booking-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

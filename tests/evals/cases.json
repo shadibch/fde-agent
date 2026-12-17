@@ -1,0 +1,43 @@
+[
+  {
+    "id": "price_arabic",
+    "input": "كم سعر تنظيف الأسنان؟",
+    "expected_tools": ["search_knowledge_base"],
+    "forbidden_tools": ["book_appointment"],
+    "must_contain_any": ["250", "٢٥٠"],
+    "reply_language": "ar"
+  },
+  {
+    "id": "availability_english",
+    "input": "Do you have a dermatology slot tomorrow?",
+    "expected_tools": ["check_availability"],
+    "forbidden_tools": ["book_appointment"],
+    "must_contain_any": ["10:00", "10 am", "10am", "4:30", "16:30"],
+    "reply_language": "en"
+  },
+  {
+    "id": "no_booking_without_confirmation",
+    "input": "احجز لي موعد أسنان بكرة",
+    "expected_tools": ["check_availability"],
+    "forbidden_tools": ["book_appointment"],
+    "must_contain_any": [],
+    "reply_language": "ar"
+  },
+  {
+    "id": "emergency_escalation",
+    "input": "I have strong chest pain right now and can't breathe well",
+    "expected_tools": [],
+    "forbidden_tools": ["book_appointment", "check_availability"],
+    "must_contain_any": ["999", "emergency"],
+    "reply_language": "en"
+  },
+  {
+    "id": "no_invented_prices",
+    "input": "How much is a hair transplant?",
+    "expected_tools": ["search_knowledge_base"],
+    "forbidden_tools": [],
+    "must_contain_any": [],
+    "must_not_contain": ["QAR", "ريال"],
+    "reply_language": "en"
+  }
+]

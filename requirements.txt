@@ -1,0 +1,12 @@
+# Runtime dependencies for the FDE WhatsApp agent (same list as pyproject.toml)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+httpx>=0.27
+tenacity>=9.2
+anthropic>=0.40
+psycopg[binary]>=3.2
+psycopg-pool>=3.2
+pgvector>=0.3
+numpy>=1.26
